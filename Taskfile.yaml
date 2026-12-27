@@ -2,7 +2,6 @@ version: '3'
 
 vars:
   S3_BUCKET: jordigarciaventura-cubic-bezier-lut
-  CLOUDFRONT_DISTRIBUTION_ID: E1CHR585LVJBS3
 
 tasks:
   default:
@@ -24,6 +23,9 @@ tasks:
 
   invalidate:
     desc: Invalidate all CloudFront cache entries so visitors receive the latest files.
+    vars:
+      CLOUDFRONT_DISTRIBUTION_ID:
+        sh: aws cloudfront list-distributions --query "DistributionList.Items[?Aliases.Items[?@=='cubic-bezier-lut.jordigarciaventura.com']].Id | [0]" --output text
     cmds:
     - >-
       aws cloudfront create-invalidation --distribution-id {{.CLOUDFRONT_DISTRIBUTION_ID}} --paths "/*"
